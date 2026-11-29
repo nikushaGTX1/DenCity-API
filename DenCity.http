@@ -1,0 +1,12 @@
+@host = http://localhost:5078
+
+GET {{host}}/api/health
+
+###
+GET {{host}}/api/site
+
+###
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{ "password": "admin12345" }
