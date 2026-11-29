@@ -57,7 +57,7 @@ builder.Services.AddRateLimiter(o =>
 
 // ---------- CORS ----------
 // Cors:Origins = comma-separated list, e.g. "https://dencity.onrender.com,https://dencity.ge"
-var origins = (config["Cors:Origins"] ?? "http://localhost:4200,http://localhost:4300")
+var origins = (config["Cors:Origins"] ?? "https://dencity-mvgs.onrender.com,http://localhost:4200,http://localhost:4300")
     .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 builder.Services.AddCors(o => o.AddDefaultPolicy(p =>
     p.WithOrigins(origins).AllowAnyHeader().AllowAnyMethod()));
