@@ -43,13 +43,22 @@ public class AdminAuth(AppDb db, IConfiguration config)
     }
 
     /// <summary>Creates the admin account from Admin:Password on first start.</summary>
-    public async Task EnsureSeededAsync()
+    /// <remarks>
+    /// Without Admin:Password, a random password is generated and written to the server log
+    /// once, so the API can start with no configuration at all.
+    /// </remarks>
+    public async Task EnsureSeededAsync(ILogger logger)
     {
         if (await db.Documents.AnyAsync(d => d.Key == DocKey)) return;
         var initial = config["Admin:Password"];
         if (string.IsNullOrWhiteSpace(initial))
-            throw new InvalidOperationException(
-                "No admin account exists yet. Set the Admin__Password environment variable for the first start.");
+        {
+            initial = Convert.ToBase64String(System.Security.Cryptography.RandomNumberGenerator.GetBytes(12))
+                .Replace('+', 'x').Replace('/', 'y').TrimEnd('=');
+            logger.LogWarning(
+                "No Admin__Password configured. Generated admin password: {Password} — " +
+                "set Admin__Password to choose your own, or change it in the admin panel.", initial);
+        }
         await SetPasswordAsync(initial);
     }
 

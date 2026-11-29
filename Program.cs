@@ -21,13 +21,11 @@ builder.Services.AddDbContext<AppDb>(o =>
 });
 
 // ---------- auth ----------
+// Without a configured key, generate a random one per process. Admin sessions then
+// end when the server restarts, which only means logging in again.
 var jwtKey = config["Jwt:Key"];
 if (string.IsNullOrWhiteSpace(jwtKey) || jwtKey.Length < 32)
-{
-    if (!builder.Environment.IsDevelopment())
-        throw new InvalidOperationException("Set Jwt__Key to a random string of at least 32 characters.");
-    config["Jwt:Key"] = "dev-only-key-change-me-0123456789abcdef";
-}
+    config["Jwt:Key"] = Convert.ToBase64String(System.Security.Cryptography.RandomNumberGenerator.GetBytes(48));
 
 builder.Services.AddScoped<AdminAuth>();
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
@@ -84,7 +82,7 @@ using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<AppDb>();
     await db.Database.EnsureCreatedAsync();
-    await scope.ServiceProvider.GetRequiredService<AdminAuth>().EnsureSeededAsync();
+    await scope.ServiceProvider.GetRequiredService<AdminAuth>().EnsureSeededAsync(app.Logger);
 }
 
 app.UseForwardedHeaders();
