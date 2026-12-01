@@ -9,7 +9,7 @@ namespace DenCity.Endpoints;
 public static class SiteEndpoints
 {
     /// <summary>Documents the public site reads and the admin may overwrite.</summary>
-    private static readonly HashSet<string> PublicDocs = ["content", "settings", "gallery", "images", "prices", "results"];
+    private static readonly HashSet<string> PublicDocs = ["content", "settings", "gallery", "images", "prices", "results", "doctors"];
 
     private const int MaxDocBytes = 512 * 1024;
     private const int MaxImageBytes = 8 * 1024 * 1024;
