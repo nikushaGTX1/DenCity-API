@@ -110,5 +110,5 @@ static string ToNpgsql(string s)
     var dbName = uri.AbsolutePath.TrimStart('/');
     var port = uri.Port > 0 ? uri.Port : 5432;
     return $"Host={uri.Host};Port={port};Database={dbName};Username={Uri.UnescapeDataString(userInfo[0])};" +
-           $"Password={(userInfo.Length > 1 ? Uri.UnescapeDataString(userInfo[1]) : "")};SSL Mode=Require";
+           $"Password={(userInfo.Length > 1 ? Uri.UnescapeDataString(userInfo[1]) : "")};SSL Mode=Prefer";
 }
