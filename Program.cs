@@ -109,6 +109,9 @@ static string ToNpgsql(string s)
     var userInfo = uri.UserInfo.Split(':', 2);
     var dbName = uri.AbsolutePath.TrimStart('/');
     var port = uri.Port > 0 ? uri.Port : 5432;
+    // Railway's private network (*.railway.internal) is already encrypted between services and its
+    // Postgres offers no TLS there; every other host must use TLS (no silent cleartext fallback).
+    var sslMode = uri.Host.EndsWith(".railway.internal", StringComparison.OrdinalIgnoreCase) ? "Disable" : "Require";
     return $"Host={uri.Host};Port={port};Database={dbName};Username={Uri.UnescapeDataString(userInfo[0])};" +
-           $"Password={(userInfo.Length > 1 ? Uri.UnescapeDataString(userInfo[1]) : "")};SSL Mode=Prefer";
+           $"Password={(userInfo.Length > 1 ? Uri.UnescapeDataString(userInfo[1]) : "")};SSL Mode={sslMode}";
 }
