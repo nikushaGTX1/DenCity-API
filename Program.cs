@@ -43,7 +43,7 @@ builder.Services.AddRateLimiter(o =>
 {
     o.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
     // Hard cap across all clients. The per-IP policy below relies on X-Forwarded-For,
-    // which a client can spoof (proxy addresses on hosts like Render are not fixed),
+    // which a client can spoof (proxy addresses on hosts like Railway are not fixed),
     // so this global limit is what actually bounds password guessing.
     o.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(http =>
         http.Request.Path.StartsWithSegments("/api/auth/login")
@@ -56,11 +56,18 @@ builder.Services.AddRateLimiter(o =>
 });
 
 // ---------- CORS ----------
-// Cors:Origins = comma-separated list, e.g. "https://dencity.onrender.com,https://dencity.ge"
-var origins = (config["Cors:Origins"] ?? "https://dencity-mvgs.onrender.com,http://localhost:4200,http://localhost:4300")
+// Cors:Origins = optional comma-separated list, e.g. "https://dencity.ge,https://www.dencity.ge".
+// When unset, any origin may call the API. That is safe here because the API uses no
+// cookies: admin calls need a bearer token that only the logged-in admin page holds, and
+// browsers never attach it to cross-site requests. Public reads are public anyway.
+var origins = (config["Cors:Origins"] ?? "")
     .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 builder.Services.AddCors(o => o.AddDefaultPolicy(p =>
-    p.WithOrigins(origins).AllowAnyHeader().AllowAnyMethod()));
+{
+    if (origins.Length > 0) p.WithOrigins(origins);
+    else p.AllowAnyOrigin();
+    p.AllowAnyHeader().AllowAnyMethod();
+}));
 
 builder.Services.Configure<ForwardedHeadersOptions>(o =>
 {
@@ -72,7 +79,7 @@ builder.Services.Configure<Microsoft.AspNetCore.Http.Features.FormOptions>(o =>
     o.MultipartBodyLengthLimit = 10 * 1024 * 1024);
 builder.Services.AddOpenApi();
 
-// Render and similar hosts pass the port in $PORT.
+// Railway and similar hosts pass the port in $PORT.
 var port = Environment.GetEnvironmentVariable("PORT");
 if (!string.IsNullOrEmpty(port)) builder.WebHost.UseUrls($"http://0.0.0.0:{port}");
 

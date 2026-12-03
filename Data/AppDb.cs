@@ -16,7 +16,7 @@ public class SiteDocument
 
 /// <summary>
 /// Uploaded image. Bytes live in the database so they survive redeploys on hosts
-/// with an ephemeral filesystem (Render, Railway, etc.).
+/// with an ephemeral filesystem (Railway, etc.).
 /// </summary>
 public class MediaFile
 {
